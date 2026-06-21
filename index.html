@@ -1,0 +1,201 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرة الغابة</title>
+    
+    <!-- استخدام Tailwind CSS للتصميم -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- خط عربي جميل من Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        /* تأثيرات انتقال ناعمة */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-100 to-green-300 min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- حاوية اللعبة الرئيسية -->
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-8 text-center relative overflow-hidden border-t-8 border-green-500">
+        
+        <h1 class="text-3xl font-extrabold text-green-700 mb-6 drop-shadow-sm">🌳 مغامرة الغابة</h1>
+
+        <!-- شاشة البداية -->
+        <div id="startScreen" class="fade-in">
+            <h3 class="text-lg text-gray-700 mb-4 font-semibold">اكتب اسمك عشان تبدأ المغامرة 👇</h3>
+            
+            <input type="text" id="playerName" placeholder="اسمك هنا..." 
+                class="w-full px-4 py-3 border-2 border-green-200 rounded-xl focus:outline-none focus:border-green-500 text-center text-lg mb-2 transition">
+            
+            <!-- رسالة الخطأ (بديلة للـ alert) -->
+            <p id="errorMessage" class="text-red-500 text-sm mb-4 hidden font-semibold">⚠️ من فضلك، اكتب اسمك أولاً!</p>
+            
+            <button onclick="startGame()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1">
+                ابدأ المغامرة 🚀
+            </button>
+        </div>
+
+        <!-- شاشة اللعب -->
+        <div id="gameScreen" class="hidden fade-in">
+            <h2 id="welcome" class="text-xl font-bold text-gray-800 mb-2"></h2>
+            
+            <div class="bg-green-50 p-4 rounded-xl mb-6 border border-green-100 shadow-inner">
+                <p id="story" class="text-lg text-gray-700 leading-relaxed">أنت داخل غابة غامضة... ماذا ستفعل؟</p>
+                <p id="lastAction" class="text-green-600 font-bold mt-3 text-md min-h-[24px]"></p>
+            </div>
+
+            <div class="flex flex-col gap-3 mb-6">
+                <button onclick="choose(1)" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-xl shadow transition transform hover:scale-105">
+                    🚶‍♂️ تمشي للأمام
+                </button>
+                <button onclick="choose(2)" class="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 px-4 rounded-xl shadow transition transform hover:scale-105">
+                    ➡️ تتجه لليمين
+                </button>
+                <button onclick="choose(3)" class="bg-purple-500 hover:bg-purple-600 text-white font-semibold py-3 px-4 rounded-xl shadow transition transform hover:scale-105">
+                    ⬅️ تتجه لليسار
+                </button>
+            </div>
+
+            <div class="inline-block bg-gray-800 text-white px-6 py-2 rounded-full font-bold shadow-md">
+                <span id="score">النقاط: 0</span>
+            </div>
+        </div>
+
+        <!-- شاشة النهاية -->
+        <div id="endScreen" class="hidden fade-in">
+            <h2 class="text-3xl font-extrabold text-gray-800 mb-4">🏁 نهاية المغامرة</h2>
+            
+            <div class="bg-gray-100 p-6 rounded-xl mb-6">
+                <p id="finalResult" class="text-lg text-gray-600 mb-2"></p>
+                <p id="finalText" class="text-2xl font-bold text-green-600"></p>
+                <p id="finalScore" class="text-xl font-semibold text-gray-800 mt-4"></p>
+            </div>
+
+            <button onclick="resetGame()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-300 transform hover:-translate-y-1">
+                🔄 العب مرة أخرى
+            </button>
+        </div>
+
+    </div>
+
+    <!-- التوقيع -->
+    <div id="signature" class="mt-8 text-green-800 font-semibold bg-white/50 px-4 py-2 rounded-full backdrop-blur-sm shadow-sm">
+        🎮 Developed by Hassan Ezzat
+    </div>
+
+    <script>
+        let name = "";
+        let score = 0;
+        let stage = 1;
+        let lastResult = "";
+
+        function startGame() {
+            const nameInput = document.getElementById("playerName").value.trim();
+            const errorMsg = document.getElementById("errorMessage");
+
+            if (nameInput === "") {
+                errorMsg.classList.remove("hidden"); // إظهار رسالة الخطأ بدلاً من alert
+                return;
+            }
+
+            errorMsg.classList.add("hidden");
+            name = nameInput;
+
+            document.getElementById("startScreen").classList.add("hidden");
+            document.getElementById("gameScreen").classList.remove("hidden");
+
+            document.getElementById("welcome").innerHTML = "👋 أهلاً بك يا <span class='text-green-600'>" + name + "</span> في المغامرة!";
+        }
+
+        function choose(choice) {
+            let story = document.getElementById("story");
+            let lastActionText = document.getElementById("lastAction");
+
+            // المرحلة الأولى
+            if (stage === 1) {
+                if (choice === 1) {
+                    lastResult = name + " قابل أسد 🦁 وهرب بسرعة! (0 نقاط)";
+                } else if (choice === 2) {
+                    score += 10;
+                    lastResult = name + " وجد نهر 🌊 وشرب ماء منعش (+10 نقاط)";
+                } else if (choice === 3) {
+                    score += 20;
+                    lastResult = name + " وجد كنز مخفي 💰 (+20 نقطة)";
+                }
+
+                lastActionText.innerHTML = lastResult;
+                story.innerHTML = "لقد تقدمت في الغابة، أمامك مفترق طرق جديد... ماذا تختار؟";
+                stage = 2;
+            }
+            // المرحلة الثانية
+            else if (stage === 2) {
+                if (choice === 1) {
+                    score += 10;
+                    lastResult = "سلكت طريق آمن 🌿 (+10 نقاط)";
+                } else if (choice === 2) {
+                    lastResult = "سقطت في فخ 😅 (بدون نقاط)";
+                } else if (choice === 3) {
+                    score += 20;
+                    lastResult = "عبرت الجسر السري بنجاح 🏆 (+20 نقطة)";
+                }
+                
+                stage = 3;
+                endGame();
+            }
+
+            document.getElementById("score").innerHTML = "النقاط: " + score;
+        }
+
+        function endGame() {
+            document.getElementById("gameScreen").classList.add("hidden");
+            document.getElementById("endScreen").classList.remove("hidden");
+
+            let message = "";
+
+            if (score >= 40) {
+                message = "🔥 ممتاز يا " + name + "! أنت بطل الغابة!";
+            } else if (score >= 20) {
+                message = "👍 شغل حلو يا " + name + "!";
+            } else {
+                message = "😄 حاول تاني يا " + name + "!";
+            }
+
+            document.getElementById("finalResult").innerHTML = "النتيجة الأخيرة: " + lastResult;
+            document.getElementById("finalText").innerHTML = message;
+            document.getElementById("finalScore").innerHTML = "مجموع نقاطك: " + score;
+        }
+
+        function resetGame() {
+            // تصفير المتغيرات للبدء من جديد
+            score = 0;
+            stage = 1;
+            lastResult = "";
+            
+            document.getElementById("score").innerHTML = "ال النقاط: 0";
+            document.getElementById("story").innerHTML = "أنت داخل غابة غامضة... ماذا ستفعل؟";
+            document.getElementById("lastAction").innerHTML = "";
+            
+            // العودة لشاشة البداية
+            document.getElementById("endScreen").classList.add("hidden");
+            document.getElementById("startScreen").classList.remove("hidden");
+            document.getElementById("playerName").value = "";
+        }
+    </script>
+
+</body>
+</html>
+
+```
